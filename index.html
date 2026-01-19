@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="uk" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Введення в ООП: Класи та Об'єкти</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Configuration for Dark Mode -->
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#6366f1", // Indigo 500
+              secondary: "#ec4899", // Pink 500
+              darkbg: "#0f172a", // Slate 900
+              cardlight: "#ffffff",
+              carddark: "#1e293b", // Slate 800
+            },
+            animation: {
+              float: "float 6s ease-in-out infinite",
+              "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+            },
+            keyframes: {
+              float: {
+                "0%, 100%": { transform: "translateY(0)" },
+                "50%": { transform: "translateY(-20px)" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <!-- FontAwesome for Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Nunito", sans-serif;
+      }
+      code {
+        font-family: "Fira Code", monospace;
+      }
+
+      /* Syntax Highlighting Mockup for C# */
+      .syntax-keyword {
+        color: #c678dd;
+        font-weight: bold;
+      } /* purple - class, void, public */
+      .syntax-type {
+        color: #e5c07b;
+      } /* yellow - int, string, Cat */
+      .syntax-string {
+        color: #98c379;
+      } /* green - "text" */
+      .syntax-comment {
+        color: #7f848e;
+        font-style: italic;
+      } /* gray - // */
+      .syntax-func {
+        color: #61afef;
+      } /* blue - methods */
+      .syntax-var {
+        color: #e06c75;
+      } /* red - variables */
+
+      /* Animation classes */
+      .fade-in-up {
+        animation: fadeInUp 0.8s ease-out forwards;
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      @keyframes fadeInUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Quiz styles */
+      .quiz-answer {
+        max-height: 0;
+        overflow: hidden;
+        transition:
+          max-height 0.5s ease-out,
+          opacity 0.5s ease-out;
+        opacity: 0;
+      }
+      .quiz-answer.open {
+        max-height: 500px; /* arbitrary large value */
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gray-50 text-gray-800 dark:bg-darkbg dark:text-gray-100 transition-colors duration-300"
+  >
+    <!-- Navbar & Theme Switcher -->
+    <nav
+      class="fixed top-0 w-full z-50 bg-white/90 dark:bg-darkbg/90 backdrop-blur-md shadow-sm border-b border-gray-200 dark:border-gray-700 transition-colors duration-300"
+    >
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-cat text-2xl text-primary animate-bounce"></i>
+            <span class="font-bold text-xl tracking-tight"
+              >ООП <span class="text-primary">Start</span></span
+            >
+          </div>
+
+          <!-- Theme Toggles -->
+          <div
+            class="flex bg-gray-200 dark:bg-gray-700 rounded-full p-1 transition-colors duration-300"
+          >
+            <button
+              onclick="setTheme('light')"
+              id="btn-light"
+              class="p-2 rounded-full text-gray-500 hover:text-yellow-500 transition-all"
+              title="Світла тема"
+            >
+              <i class="fa-solid fa-sun"></i>
+            </button>
+            <button
+              onclick="setTheme('system')"
+              id="btn-system"
+              class="p-2 rounded-full text-gray-500 hover:text-blue-500 transition-all"
+              title="Системна тема"
+            >
+              <i class="fa-solid fa-desktop"></i>
+            </button>
+            <button
+              onclick="setTheme('dark')"
+              id="btn-dark"
+              class="p-2 rounded-full text-gray-500 hover:text-purple-400 transition-all"
+              title="Темна тема"
+            >
+              <i class="fa-solid fa-moon"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 pt-24 pb-20 space-y-24">
+      <!-- Section 1: Introduction -->
+      <section id="intro" class="fade-in-up" style="animation-delay: 0.1s">
+        <div class="text-center mb-12">
+          <p></p>
+          <h1
+            class="text-4xl md:text-5xl font-extrabold mt-4 mb-6 leading-tight"
+          >
+            Сучасна розробка та
+            <span
+              class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary"
+              >Світ ООП</span
+            >
+          </h1>
+          <p
+            class="text-lg text-gray-600 dark:text-gray-300 leading-relaxed max-w-2xl mx-auto"
+          >
+            Комп'ютери проникли у всі сфери нашого життя 🌍. Програми стають
+            простішими для користувача, але набагато складнішими всередині.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 mb-12">
+          <div
+            class="bg-white dark:bg-carddark p-6 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 hover:border-primary/50 transition-all"
+          >
+            <div
+              class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-4 text-blue-600 dark:text-blue-400 text-xl"
+            >
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Командна гра 🤝</h3>
+            <p class="text-gray-600 dark:text-gray-400">
+              Програмування сьогодні — це справа команди. Один у полі вже не
+              воїн.
+            </p>
+            <ul class="mt-4 space-y-2 text-sm text-gray-500 dark:text-gray-400">
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-green-500"></i>
+                <b>Малий проект:</b> 5–10 осіб, від 6 місяців.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-green-500"></i>
+                <b>Великий проект:</b> сотні людей, роки розробки.
+              </li>
+            </ul>
+          </div>
+
+          <div
+            class="bg-white dark:bg-carddark p-6 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 hover:border-secondary/50 transition-all"
+          >
+            <div
+              class="w-12 h-12 bg-pink-100 dark:bg-pink-900/30 rounded-full flex items-center justify-center mb-4 text-pink-600 dark:text-pink-400 text-xl"
+            >
+              <i class="fa-solid fa-cubes"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Методології 🛠️</h3>
+            <p class="text-gray-600 dark:text-gray-400">
+              Щоб створювати складні системи та не заплутатися, винайшли
+              спеціальні підходи:
+            </p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <span
+                class="px-3 py-1 bg-primary text-white rounded-lg text-sm font-bold shadow-md shadow-primary/30"
+                >ООП (Об'єктно-орієнтоване)</span
+              >
+              <span
+                class="px-3 py-1 bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-sm"
+                >ФП (Функціональне)</span
+              >
+            </div>
+            <p class="mt-3 text-sm italic text-gray-500">
+              Ми зосередимося саме на <b class="text-primary">ООП</b>.
+            </p>
+          </div>
+        </div>
+
+        <!-- NEW: Explanation of complexity -->
+        <div
+          class="bg-indigo-50 dark:bg-indigo-900/20 rounded-2xl p-6 border border-indigo-100 dark:border-indigo-800"
+        >
+          <h3 class="text-2xl font-bold mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-network-wired text-primary"></i> Чому виникло
+            ООП?
+          </h3>
+          <p class="text-gray-700 dark:text-gray-300 mb-6 leading-relaxed">
+            Раніше програми писали як довгий список інструкцій (процедурне
+            програмування). Коли коду ставало багато, він перетворювався на
+            "спагетті" — все переплутано, зміни в одному місці ламали щось в
+            іншому.
+          </p>
+
+          <!-- Visual Analogy -->
+          <div class="grid md:grid-cols-2 gap-6">
+            <!-- Bad Approach -->
+            <div
+              class="group relative overflow-hidden bg-white dark:bg-carddark p-4 rounded-xl border border-red-200 dark:border-red-900/30 shadow-sm hover:shadow-md transition-all cursor-pointer"
+              onclick="toggleSpaghettiInfo()"
+            >
+              <div
+                class="absolute inset-0 bg-red-500/5 group-hover:bg-red-500/10 transition-colors"
+              ></div>
+              <div class="text-center">
+                <div
+                  class="text-4xl mb-2 group-hover:scale-110 transition-transform duration-300"
+                >
+                  🍝
+                </div>
+                <h4 class="font-bold text-red-600 dark:text-red-400">
+                  Спагетті-код
+                </h4>
+                <p class="text-xs text-gray-500 mt-2">
+                  Хаос, все залежить від усього.
+                </p>
+              </div>
+              <div
+                id="spaghetti-info"
+                class="hidden mt-3 text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/50 p-2 rounded"
+              >
+                Якщо потягнути за одну макаронину (змінити функцію), ворушиться
+                вся тарілка (ламається вся програма)!
+              </div>
+            </div>
+
+            <!-- Good Approach (OOP) -->
+            <div
+              class="group relative overflow-hidden bg-white dark:bg-carddark p-4 rounded-xl border border-green-200 dark:border-green-900/30 shadow-sm hover:shadow-md transition-all cursor-pointer"
+              onclick="toggleLegoInfo()"
+            >
+              <div
+                class="absolute inset-0 bg-green-500/5 group-hover:bg-green-500/10 transition-colors"
+              ></div>
+              <div class="text-center">
+                <div
+                  class="text-4xl mb-2 group-hover:scale-110 transition-transform duration-300"
+                >
+                  🧱
+                </div>
+                <h4 class="font-bold text-green-600 dark:text-green-400">
+                  ООП (LEGO)
+                </h4>
+                <p class="text-xs text-gray-500 mt-2">
+                  Порядок, незалежні модулі.
+                </p>
+              </div>
+              <div
+                id="lego-info"
+                class="hidden mt-3 text-sm text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-900/50 p-2 rounded"
+              >
+                Ми будуємо програму з окремих блоків (об'єктів). Якщо один блок
+                зламався, ми просто міняємо його, не розбираючи весь замок!
+              </div>
+            </div>
+          </div>
+          <p class="text-center text-xs text-gray-400 mt-3 italic">
+            Натисни на картки вище, щоб дізнатись більше 👆
+          </p>
+          <!-- NEW: Bad Code Example (Spaghetti Code) -->
+          <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+            <h4
+              class="font-bold text-red-600 dark:text-red-400 mb-2 flex items-center gap-2"
+            >
+              <i class="fa-solid fa-triangle-exclamation"></i> Як це виглядає
+              БЕЗ класів (спойлер: це жах! 😱)
+            </h4>
+            <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
+              Уяви, що нам треба зберігати дані про 100 котів. Без класів нам
+              довелося б створювати купу окремих масивів. Це <b>незручно</b> і
+              призводить до помилок.
+            </p>
+            <div
+              class="bg-[#282c34] rounded-lg overflow-hidden border border-red-300 dark:border-red-900/50"
+            >
+              <div
+                class="flex items-center justify-between px-4 py-1 bg-red-100 dark:bg-red-900/20 border-b border-red-200 dark:border-red-900/30"
+              >
+                <span
+                  class="text-xs text-red-700 dark:text-red-300 font-mono font-bold"
+                  >SpaghettiCode.cs</span
+                >
+              </div>
+              <div
+                class="p-4 overflow-x-auto text-sm leading-relaxed text-gray-300 font-mono opacity-80"
+              >
+                <pre><code><span class="syntax-comment">// Якщо у нас немає класів, ми страждаємо:</span>
+<span class="syntax-type">string</span>[] <span class="syntax-var">catNames</span> = <span class="syntax-keyword">new</span> <span class="syntax-type">string</span>[<span class="syntax-type">100</span>];
+<span class="syntax-type">int</span>[] <span class="syntax-var">catAges</span> = <span class="syntax-keyword">new</span> <span class="syntax-type">int</span>[<span class="syntax-type">100</span>];
+<span class="syntax-type">string</span>[] <span class="syntax-var">catColors</span> = <span class="syntax-keyword">new</span> <span class="syntax-type">string</span>[<span class="syntax-type">100</span>];
+
+<span class="syntax-comment">// Щоб записати одного кота, треба слідкувати за індексами!</span>
+<span class="syntax-var">catNames</span>[<span class="syntax-type">0</span>] = <span class="syntax-string">"Barsik"</span>;
+<span class="syntax-var">catAges</span>[<span class="syntax-type">0</span>] = <span class="syntax-type">3</span>; <span class="syntax-comment">// Легко помилитися і написати [1]...</span>
+<span class="syntax-var">catColors</span>[<span class="syntax-type">0</span>] = <span class="syntax-string">"Black"</span>;
+
+<span class="syntax-comment">// А якщо треба видалити кота з середини масиву? </span>
+<span class="syntax-comment">// Доведеться зсувати всі масиви вручну... 🤯</span></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Classes Theory -->
+      <section
+        id="classes-theory"
+        class="fade-in-up"
+        style="animation-delay: 0.2s"
+      >
+        <div
+          class="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-slate-800 dark:to-slate-800 rounded-3xl p-8 border border-indigo-100 dark:border-slate-600 relative overflow-hidden"
+        >
+          <!-- BG Decoration -->
+          <div
+            class="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-0 pointer-events-none"
+          ></div>
+
+          <div class="relative z-10">
+            <h2 class="text-3xl font-bold mt-4 mb-4">Що таке Клас? 🏗️</h2>
+            <p class="text-lg mb-6 leading-relaxed">
+              Класи — це основа основ C#. Коли ти станеш програмістом 👨‍💻, твоєю
+              головною задачею буде створення власних класів.
+            </p>
+
+            <div class="flex flex-col md:flex-row items-center gap-8 mt-8">
+              <div class="flex-1">
+                <div
+                  class="bg-white dark:bg-black/20 p-6 rounded-xl border-l-4 border-secondary"
+                >
+                  <h4 class="font-bold text-lg mb-2 text-secondary">
+                    Визначення:
+                  </h4>
+                  <p class="text-gray-700 dark:text-gray-300 italic">
+                    "Клас — це <b>шаблон</b> або <b>креслення</b> для створення
+                    об'єктів."
+                  </p>
+                </div>
+                <p class="mt-4 text-gray-600 dark:text-gray-400">
+                  Уяви собі форму для печива (вирубку). Форма — це <b>Клас</b>.
+                  Вона одна, металева і холодна. <br />
+                  А печиво, яке ми вирізаємо цією формою з тіста — це
+                  <b>Об'єкти</b>. Всі печива мають однакову форму, але можуть
+                  бути різними на смак (дані): одне з родзинками, інше підгоріло
+                  🍪.
+                </p>
+              </div>
+              <!-- Interactive Visualization -->
+              <div class="flex-1 space-y-4">
+                <div
+                  class="bg-white dark:bg-carddark p-4 rounded-xl text-center shadow-md transform hover:scale-105 transition-transform duration-300 border border-gray-100 dark:border-gray-700"
+                >
+                  <div class="text-4xl mb-2 text-primary animate-float">📐</div>
+                  <div class="font-bold text-lg text-primary">Клас (Class)</div>
+                  <div class="text-sm text-gray-500">
+                    Це креслення машини. На ньому не можна поїхати.
+                  </div>
+                </div>
+                <div class="text-center text-gray-400 text-2xl">⬇️</div>
+                <div
+                  class="bg-white dark:bg-carddark p-4 rounded-xl text-center shadow-md transform hover:scale-105 transition-transform duration-300 border border-gray-100 dark:border-gray-700"
+                >
+                  <div class="text-4xl mb-2 text-secondary">🚗 🚙 🏎️</div>
+                  <div class="font-bold text-lg text-secondary">
+                    Об'єкти (Objects)
+                  </div>
+                  <div class="text-sm text-gray-500">
+                    Це реальні машини, створені за кресленням. Сів і поїхав!
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div
+                class="bg-white/60 dark:bg-white/5 p-4 rounded-lg hover:bg-white/80 transition-colors"
+              >
+                <span class="font-bold text-primary flex items-center gap-2"
+                  ><i class="fa-solid fa-cube"></i> Поля (Fields)</span
+                >
+                <p class="text-sm mt-1">
+                  Описують <b>стан</b> об'єкта. Це іменники: ім'я, вік, колір,
+                  швидкість. <br /><code
+                    class="text-xs bg-gray-200 dark:bg-gray-800 px-1 rounded"
+                    >public string name;</code
+                  >
+                </p>
+              </div>
+              <div
+                class="bg-white/60 dark:bg-white/5 p-4 rounded-lg hover:bg-white/80 transition-colors"
+              >
+                <span class="font-bold text-secondary flex items-center gap-2"
+                  ><i class="fa-solid fa-gears"></i> Методи (Methods)</span
+                >
+                <p class="text-sm mt-1">
+                  Описують <b>поведінку</b>. Це дієслова: бігти, їсти, спати,
+                  гудіти. <br /><code
+                    class="text-xs bg-gray-200 dark:bg-gray-800 px-1 rounded"
+                    >public void Run() { }</code
+                  >
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Highlighted Phrase (Class is a type) -->
+        <div class="my-8 relative group cursor-default">
+          <div
+            class="absolute -inset-1 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-2xl blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse-slow"
+          ></div>
+          <div
+            class="relative px-6 py-6 bg-white dark:bg-gray-900 ring-1 ring-gray-900/5 rounded-xl leading-none flex items-start space-x-4"
+          >
+            <div class="space-y-2">
+              <p
+                class="text-slate-800 dark:text-slate-200 text-lg font-bold leading-relaxed"
+              >
+                💡
+                <span
+                  class="uppercase tracking-wider text-orange-600 dark:text-orange-400"
+                  >Запам'ятай:</span
+                >
+                <br /><br />
+                Клас — це фактично
+                <span
+                  class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600 font-extrabold text-xl"
+                  >НОВИЙ ТИП ЗМІННОЇ</span
+                >
+                (наприклад, тип <code>Cat</code> чи <code>Dog</code>).
+                <br /><br />
+                <span
+                  class="font-normal text-base text-gray-600 dark:text-gray-400"
+                >
+                  Адже звичайних примітивних типів (простих чисел
+                  <code>int</code>, рядків <code>string</code>) на практиці
+                  <b>катастрофічно не вистачає</b> для опису складного реального
+                  світу!
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Creating Objects (Fields) -->
+      <section
+        id="creating-objects"
+        class="fade-in-up"
+        style="animation-delay: 0.3s"
+      >
+        <div class="flex items-center gap-3 mb-6">
+          <h2 class="text-3xl font-bold">Створюємо першого кота 🐈</h2>
+        </div>
+
+        <p class="mb-6 text-gray-600 dark:text-gray-300">
+          Припустимо, ми робимо систему для ветклініки. Нам потрібні коти.
+          Створимо клас <code>Cat</code> з двома полями: ім'я та вік.
+        </p>
+
+        <!-- Code Block 1 -->
+        <div
+          class="bg-[#282c34] rounded-xl overflow-hidden border border-gray-700 relative"
+        >
+          <div
+            class="flex items-center justify-between px-4 py-2 bg-[#21252b] border-b border-gray-700"
+          >
+            <div class="flex gap-2">
+              <div class="w-3 h-3 rounded-full bg-red-500"></div>
+              <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+              <div class="w-3 h-3 rounded-full bg-green-500"></div>
+            </div>
+            <span class="text-xs text-gray-400 font-mono">Program.cs</span>
+          </div>
+          <div
+            class="p-6 overflow-x-auto text-sm md:text-base leading-relaxed text-gray-300 font-mono"
+          >
+            <pre><code><span class="syntax-keyword">class</span> <span class="syntax-type">Cat</span>
+{
+    <span class="syntax-keyword">public</span> <span class="syntax-type">string</span> <span class="syntax-var">name</span>; <span class="syntax-comment">// Поле: ім'я кота</span>
+    <span class="syntax-keyword">public</span> <span class="syntax-type">int</span> <span class="syntax-var">age</span>;     <span class="syntax-comment">// Поле: вік кота</span>
+}
+
+<span class="syntax-keyword">class</span> <span class="syntax-type">Program</span>
+{
+    <span class="syntax-keyword">static</span> <span class="syntax-keyword">void</span> <span class="syntax-func">Main</span>(<span class="syntax-type">string</span>[] <span class="syntax-var">args</span>)
+    {
+        <span class="syntax-comment">// 1. Створюємо екземпляр (об'єкт) класу Cat</span>
+        <span class="syntax-comment">// new Cat() - виділяє пам'ять під нового кота</span>
+        <span class="syntax-type">Cat</span> <span class="syntax-var">barsik</span> = <span class="syntax-keyword">new</span> <span class="syntax-type">Cat</span>();
+        
+        <span class="syntax-comment">// 2. Заповнюємо дані (ініціалізація полів)</span>
+        <span class="syntax-var">barsik</span>.<span class="syntax-var">age</span> = <span class="syntax-type">3</span>;
+        <span class="syntax-var">barsik</span>.<span class="syntax-var">name</span> = <span class="syntax-string">"Барсік"</span>;
+
+        <span class="syntax-comment">// 3. Виводимо інформацію</span>
+        <span class="syntax-type">Console</span>.<span class="syntax-func">WriteLine</span>(<span class="syntax-string">$"Ми створили кота на ім'я {<span class="syntax-var">barsik</span>.<span class="syntax-var">name</span>}, його вік - {<span class="syntax-var">barsik</span>.<span class="syntax-var">age</span>}"</span>);
+    }
+}</code></pre>
+          </div>
+          <!-- Interactive Run Button -->
+          <div
+            class="bg-[#21252b] p-3 border-t border-gray-700 flex justify-end"
+          >
+            <button
+              onclick="
+                runCode(
+                  'output1',
+                  'Ми створили кота на ім\'я Барсік, його вік - 3',
+                )
+              "
+              class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors flex items-center gap-2 shadow-lg shadow-green-900/20"
+            >
+              <i class="fa-solid fa-play"></i> Запустити код
+            </button>
+          </div>
+          <!-- Output Console -->
+          <div
+            id="output1"
+            class="hidden bg-black p-4 font-mono text-sm border-t border-gray-700"
+          >
+            <div class="text-green-400 font-bold mb-1">>_ Console Output:</div>
+            <div class="output-text text-white"></div>
+          </div>
+        </div>
+
+        <p
+          class="mt-6 text-gray-600 dark:text-gray-400 border-l-4 border-green-500 pl-4"
+        >
+          Ось так це працює! Ми створили кота в пам'яті комп'ютера, дали йому
+          ім'я та вік. Змінні
+          <code>name</code> та <code>age</code> називаються <b>полями</b> або
+          <b>змінними екземпляра</b>. Чому? Бо у кожного
+          <i>екземпляра</i> (конкретного кота) вони свої. У Барсіка — 3 роки, а
+          у Мурчика може бути 5.
+        </p>
+      </section>
+
+      <!-- Section: Methods -->
+      <section id="methods" class="fade-in-up" style="animation-delay: 0.4s">
+        <div class="flex items-center gap-3 mb-6">
+          <h2 class="text-3xl font-bold">Методи: вчимо кота діяти 🏃‍♂️</h2>
+        </div>
+
+        <p class="mb-6 text-gray-600 dark:text-gray-300">
+          Кіт — це не просто ім'я на папері. Він має щось <i>робити</i>! Методи
+          — це дії, які вміють виконувати об'єкти нашого класу. Додамо нашому
+          коту можливості нявкати та стрибати.
+        </p>
+
+        <!-- Code Block 2 -->
+        <div
+          class="bg-[#282c34] rounded-xl overflow-hidden border border-gray-700 relative"
+        >
+          <div
+            class="flex items-center justify-between px-4 py-2 bg-[#21252b] border-b border-gray-700"
+          >
+            <div class="flex gap-2">
+              <div class="w-3 h-3 rounded-full bg-red-500"></div>
+              <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+              <div class="w-3 h-3 rounded-full bg-green-500"></div>
+            </div>
+            <span class="text-xs text-gray-400 font-mono">Cat.cs</span>
+          </div>
+          <div
+            class="p-6 overflow-x-auto text-sm md:text-base leading-relaxed text-gray-300 font-mono"
+          >
+            <pre><code><span class="syntax-keyword">class</span> <span class="syntax-type">Cat</span> 
+{
+    <span class="syntax-keyword">public</span> <span class="syntax-type">string</span> <span class="syntax-var">name</span>;
+    <span class="syntax-keyword">public</span> <span class="syntax-type">int</span> <span class="syntax-var">age</span>;
+ 
+    <span class="syntax-comment">// Метод 1: Кіт нявкає (void означає, що метод нічого не повертає)</span>
+    <span class="syntax-keyword">public</span> <span class="syntax-keyword">void</span> <span class="syntax-func">SayMeow</span>() 
+    {
+        <span class="syntax-type">Console</span>.<span class="syntax-func">WriteLine</span>(<span class="syntax-string">"Няв!"</span>);
+    }
+ 
+    <span class="syntax-comment">// Метод 2: Кіт стрибає</span>
+    <span class="syntax-keyword">public</span> <span class="syntax-keyword">void</span> <span class="syntax-func">Jump</span>() 
+    {
+        <span class="syntax-type">Console</span>.<span class="syntax-func">WriteLine</span>(<span class="syntax-string">"Стриб-скок!"</span>);
+    }
+}
+
+<span class="syntax-keyword">class</span> <span class="syntax-type">Program</span> 
+{
+    <span class="syntax-keyword">static</span> <span class="syntax-keyword">void</span> <span class="syntax-func">Main</span>(<span class="syntax-type">string</span>[] <span class="syntax-var">args</span>) 
+    {
+        <span class="syntax-type">Cat</span> <span class="syntax-var">barsik</span> = <span class="syntax-keyword">new</span> <span class="syntax-type">Cat</span>();
+        <span class="syntax-var">barsik</span>.<span class="syntax-var">name</span> = <span class="syntax-string">"Барсік"</span>;
+ 
+        <span class="syntax-comment">// Викликаємо методи об'єкта через крапку</span>
+        <span class="syntax-var">barsik</span>.<span class="syntax-func">SayMeow</span>();
+        <span class="syntax-var">barsik</span>.<span class="syntax-func">Jump</span>();
+    }
+}</code></pre>
+          </div>
+          <!-- Interactive Run Button -->
+          <div
+            class="bg-[#21252b] p-3 border-t border-gray-700 flex justify-end"
+          >
+            <button
+              onclick="runCode('output2', 'Няв!<br>Стриб-скок!')"
+              class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors flex items-center gap-2 shadow-lg shadow-green-900/20"
+            >
+              <i class="fa-solid fa-play"></i> Запустити код
+            </button>
+          </div>
+          <!-- Output Console -->
+          <div
+            id="output2"
+            class="hidden bg-black p-4 font-mono text-sm border-t border-gray-700"
+          >
+            <div class="text-green-400 font-bold mb-1">>_ Console Output:</div>
+            <div class="output-text text-white"></div>
+          </div>
+        </div>
+
+        <p
+          class="mt-4 font-bold text-center text-primary text-lg animate-pulse-slow"
+        >
+          Справжній кіт! 😺 Вміє і нявкати, і стрибати.
+        </p>
+      </section>
+
+      <!-- Section: Class Interaction (The Clinic Example) -->
+      <section
+        id="interaction"
+        class="fade-in-up"
+        style="animation-delay: 0.5s"
+      >
+        <div
+          class="bg-gray-100 dark:bg-carddark rounded-3xl p-8 border border-gray-200 dark:border-gray-700 relative overflow-hidden"
+        >
+          <!-- Decorative Elements -->
+          <div
+            class="absolute -right-10 -top-10 text-9xl text-gray-200 dark:text-gray-700 opacity-20 rotate-12 pointer-events-none"
+          >
+            <i class="fa-solid fa-hospital"></i>
+          </div>
+
+          <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-6">
+              <h2 class="text-3xl font-bold">Взаємодія класів 🔗</h2>
+            </div>
+
+            <p class="mb-6 text-gray-700 dark:text-gray-300">
+              Тепер найцікавіше! Об'єкти можуть містити всередині себе... інші
+              об'єкти! 🤯<br />
+              Створимо клас <code>VeterinaryClinic</code> (Ветклініка) і додамо
+              його як поле в клас <code>Cat</code>. Тепер кожен кіт знатиме, в
+              якій лікарні він обслуговується.
+            </p>
+
+            <!-- Code Block 3 -->
+            <div
+              class="bg-[#282c34] rounded-xl overflow-hidden border border-gray-700 relative"
+            >
+              <div
+                class="flex items-center justify-between px-4 py-2 bg-[#21252b] border-b border-gray-700"
+              >
+                <span class="text-xs text-gray-400 font-mono"
+                  >ClinicExample.cs</span
+                >
+              </div>
+              <div
+                class="p-6 overflow-x-auto text-sm leading-relaxed text-gray-300 font-mono"
+              >
+                <pre><code><span class="syntax-comment">// 1. Створюємо клас Клініки</span>
+<span class="syntax-keyword">class</span> <span class="syntax-type">VeterinaryClinic</span>
+{
+    <span class="syntax-keyword">public</span> <span class="syntax-type">string</span> <span class="syntax-var">title</span>;    <span class="syntax-comment">// Назва клініки</span>
+    <span class="syntax-keyword">public</span> <span class="syntax-type">string</span> <span class="syntax-var">address</span>;  <span class="syntax-comment">// Адреса</span>
+    <span class="syntax-keyword">public</span> <span class="syntax-type">string</span> <span class="syntax-var">phone</span>;    <span class="syntax-comment">// Телефон</span>
+}
+
+<span class="syntax-comment">// 2. Оновлюємо клас Кота</span>
+<span class="syntax-keyword">class</span> <span class="syntax-type">Cat</span>
+{
+    <span class="syntax-keyword">public</span> <span class="syntax-type">string</span> <span class="syntax-var">name</span>;
+    <span class="syntax-comment">// УВАГА: Поле типу VeterinaryClinic! Це зв'язок між класами.</span>
+    <span class="syntax-keyword">public</span> <span class="syntax-type">VeterinaryClinic</span> <span class="syntax-var">myClinic</span>; 
+
+    <span class="syntax-keyword">public</span> <span class="syntax-keyword">void</span> <span class="syntax-func">ShowInfo</span>()
+    {
+        <span class="syntax-type">Console</span>.<span class="syntax-func">WriteLine</span>(<span class="syntax-string">$"Я кіт {<span class="syntax-var">name</span>}. Моя клініка: {<span class="syntax-var">myClinic</span>.<span class="syntax-var">title</span>}"</span>);
+        <span class="syntax-type">Console</span>.<span class="syntax-func">WriteLine</span>(<span class="syntax-string">$"Адреса клініки: {<span class="syntax-var">myClinic</span>.<span class="syntax-var">address</span>}"</span>);
+    }
+}
+
+<span class="syntax-keyword">class</span> <span class="syntax-type">Program</span>
+{
+    <span class="syntax-keyword">static</span> <span class="syntax-keyword">void</span> <span class="syntax-func">Main</span>(<span class="syntax-type">string</span>[] <span class="syntax-var">args</span>)
+    {
+        <span class="syntax-comment">// Створюємо клініку</span>
+        <span class="syntax-type">VeterinaryClinic</span> <span class="syntax-var">vetBio</span> = <span class="syntax-keyword">new</span> <span class="syntax-type">VeterinaryClinic</span>();
+        <span class="syntax-var">vetBio</span>.<span class="syntax-var">title</span> = <span class="syntax-string">"Біо-Вет"</span>;
+        <span class="syntax-var">vetBio</span>.<span class="syntax-var">address</span> = <span class="syntax-string">"вул. Шевченка, 10"</span>;
+
+        <span class="syntax-comment">// Створюємо кота</span>
+        <span class="syntax-type">Cat</span> <span class="syntax-var">murzik</span> = <span class="syntax-keyword">new</span> <span class="syntax-type">Cat</span>();
+        <span class="syntax-var">murzik</span>.<span class="syntax-var">name</span> = <span class="syntax-string">"Мурзік"</span>;
+        
+        <span class="syntax-comment">// Приписуємо кота до клініки (кладемо об'єкт клініки в поле кота)</span>
+        <span class="syntax-var">murzik</span>.<span class="syntax-var">myClinic</span> = <span class="syntax-var">vetBio</span>;
+
+        <span class="syntax-var">murzik</span>.<span class="syntax-func">ShowInfo</span>();
+    }
+}</code></pre>
+              </div>
+              <div
+                class="bg-[#21252b] p-3 border-t border-gray-700 flex justify-end"
+              >
+                <button
+                  onclick="
+                    runCode(
+                      'output3',
+                      'Я кіт Мурзік. Моя клініка: Біо-Вет<br>Адреса клініки: вул. Шевченка, 10',
+                    )
+                  "
+                  class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors flex items-center gap-2 shadow-lg shadow-green-900/20"
+                >
+                  <i class="fa-solid fa-play"></i> Запустити код
+                </button>
+              </div>
+              <div
+                id="output3"
+                class="hidden bg-black p-4 font-mono text-sm border-t border-gray-700"
+              >
+                <div class="text-green-400 font-bold mb-1">
+                  >_ Console Output:
+                </div>
+                <div class="output-text text-white"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NEW Section: Familiar Classes -->
+      <section
+        id="familiar-classes"
+        class="fade-in-up"
+        style="animation-delay: 0.52s"
+      >
+        <div class="flex items-center gap-3 mb-6">
+          <h2 class="text-3xl font-bold">Знайомі незнайомці</h2>
+        </div>
+
+        <p class="mb-6 text-gray-700 dark:text-gray-300">
+          Ми вже мали досвід роботи з класами, навіть не підозрюючи цього! При
+          використанні <code>List</code> (Список) або
+          <code>Dictionary</code> (Словник) — у твоїй програмі використовувались
+          КЛАСИ, написані програмістами Microsoft. <br /><br />
+          Коли ти пишеш <code>new List&lt;int&gt;()</code>, ти створюєш
+          <b>екземпляр</b> класу <code>List</code>. Дивись:
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- Internal Class View -->
+          <div
+            class="bg-[#282c34] rounded-xl overflow-hidden border border-gray-700 shadow-md"
+          >
+            <div class="px-4 py-2 bg-[#21252b] border-b border-gray-700">
+              <span class="text-xs text-gray-400 font-mono font-bold"
+                >Всередині C# (Спрощено)</span
+              >
+            </div>
+            <div
+              class="p-4 overflow-x-auto text-sm leading-relaxed text-gray-300 font-mono"
+            >
+              <pre><code><span class="syntax-comment">// Клас, який написали в Microsoft</span>
+<span class="syntax-keyword">class</span> <span class="syntax-type">List&lt;T&gt;</span>
+{
+    <span class="syntax-comment">// Поле (внутрішній масив)</span>
+    <span class="syntax-keyword">private</span> <span class="syntax-type">T</span>[] <span class="syntax-var">_items</span>;
+    <span class="syntax-keyword">public</span> <span class="syntax-type">int</span> <span class="syntax-var">Count</span>;
+
+    <span class="syntax-comment">// Метод додавання</span>
+    <span class="syntax-keyword">public</span> <span class="syntax-keyword">void</span> <span class="syntax-func">Add</span>(<span class="syntax-type">T</span> <span class="syntax-var">item</span>)
+    {
+        <span class="syntax-comment">// Логіка розширення масиву...</span>
+        <span class="syntax-var">_items</span>[<span class="syntax-var">Count</span>] = <span class="syntax-var">item</span>;
+    }
+
+    <span class="syntax-comment">// ... ще 1000+ рядків коду ...</span>
+}</code></pre>
+            </div>
+          </div>
+
+          <!-- Usage View -->
+          <div
+            class="bg-[#282c34] rounded-xl overflow-hidden border border-gray-700 shadow-md"
+          >
+            <div class="px-4 py-2 bg-[#21252b] border-b border-gray-700">
+              <span class="text-xs text-green-400 font-mono font-bold"
+                >Твій код</span
+              >
+            </div>
+            <div
+              class="p-4 overflow-x-auto text-sm leading-relaxed text-gray-300 font-mono"
+            >
+              <pre><code><span class="syntax-comment">// Створюємо ОБ'ЄКТ класу List</span>
+<span class="syntax-type">List&lt;int&gt;</span> <span class="syntax-var">numbers</span> = <span class="syntax-keyword">new</span> <span class="syntax-type">List&lt;int&gt;</span>();
+
+<span class="syntax-comment">// Викликаємо МЕТОД об'єкта</span>
+<span class="syntax-var">numbers</span>.<span class="syntax-func">Add</span>(<span class="syntax-type">5</span>);
+<span class="syntax-var">numbers</span>.<span class="syntax-func">Add</span>(<span class="syntax-type">10</span>);
+
+<span class="syntax-comment">// numbers - це екземпляр</span>
+<span class="syntax-comment">// Add - це метод класу</span></code></pre>
+            </div>
+          </div>
+        </div>
+        <p
+          class="mt-4 text-sm text-gray-500 dark:text-gray-400 italic text-center"
+        >
+          Те саме стосується і <code>Dictionary</code>, і
+          <code>Random</code> (коли пишеш <code>new Random()</code>). Все це —
+          класи!
+        </p>
+      </section>
+
+      <!-- NEW Section: Reference Types -->
+      <section
+        id="reference-types"
+        class="fade-in-up"
+        style="animation-delay: 0.54s"
+      >
+        <div class="flex items-center gap-3 mb-6">
+          <h2 class="text-3xl font-bold">Об'єкти — посилальні типи</h2>
+        </div>
+
+        <p class="mb-6 text-gray-700 dark:text-gray-300">
+          Тут часто роблять помилки! Об'єкти в C# — це
+          <b>посилальні типи</b> (Reference Types). <br />
+          Коли ти присвоюєш одну змінну іншій (<code>Cat murzik = barsik;</code
+          >), ти <b>НЕ створюєш копію</b> кота. Ти створюєш
+          <b>нове посилання</b> на того самого кота в пам'яті. <br /><br />
+          Уяви, що у тебе є один кіт і два повідка. Якщо потягнути за будь-який
+          повідець, реагуватиме той самий кіт.
+        </p>
+
+        <!-- Code Block Reference Types -->
+        <div
+          class="bg-[#282c34] rounded-xl overflow-hidden border border-gray-700 relative shadow-xl"
+        >
+          <div
+            class="flex items-center justify-between px-4 py-2 bg-red-900/30 border-b border-red-900/50"
+          >
+            <span class="text-xs text-red-300 font-mono font-bold"
+              >References.cs</span
+            >
+          </div>
+          <div
+            class="p-6 overflow-x-auto text-sm leading-relaxed text-gray-300 font-mono"
+          >
+            <pre><code><span class="syntax-keyword">class</span> <span class="syntax-type">Cat</span>
+{
+    <span class="syntax-keyword">public</span> <span class="syntax-type">string</span> <span class="syntax-var">name</span>; 
+    <span class="syntax-keyword">public</span> <span class="syntax-type">int</span> <span class="syntax-var">age</span>;      
+}
+
+<span class="syntax-keyword">class</span> <span class="syntax-type">Program</span>
+{
+    <span class="syntax-keyword">static</span> <span class="syntax-keyword">void</span> <span class="syntax-func">Main</span>(<span class="syntax-type">string</span>[] <span class="syntax-var">args</span>)
+    {
+        <span class="syntax-type">Cat</span> <span class="syntax-var">barsik</span> = <span class="syntax-keyword">new</span> <span class="syntax-type">Cat</span>();
+
+        <span class="syntax-var">barsik</span>.<span class="syntax-var">age</span> = <span class="syntax-type">3</span>;
+        <span class="syntax-var">barsik</span>.<span class="syntax-var">name</span> = <span class="syntax-string">"Барсік"</span>;
+        
+        <span class="syntax-comment">// УВАГА: Тут ми не копіюємо об'єкт! </span>
+        <span class="syntax-comment">// Ми копіюємо ПОСИЛАННЯ (адресу в пам'яті).</span>
+        <span class="syntax-type">Cat</span> <span class="syntax-var">murzik</span> = <span class="syntax-var">barsik</span>;
+        
+        <span class="syntax-comment">// Змінюємо дані через посилання murzik...</span>
+        <span class="syntax-var">murzik</span>.<span class="syntax-var">age</span> = <span class="syntax-type">3</span>;
+        <span class="syntax-var">murzik</span>.<span class="syntax-var">name</span> = <span class="syntax-string">"Мурзік"</span>;
+
+        <span class="syntax-comment">// ...але змінюється і barsik, бо це один і той самий кіт!</span>
+        <span class="syntax-type">Console</span>.<span class="syntax-func">WriteLine</span>(<span class="syntax-var">barsik</span>.<span class="syntax-var">name</span>);
+    }
+}</code></pre>
+          </div>
+          <!-- Interactive Run Button -->
+          <div
+            class="bg-[#21252b] p-3 border-t border-gray-700 flex justify-end"
+          >
+            <button
+              onclick="runCode('output4', 'Мурзік')"
+              class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition-colors flex items-center gap-2 shadow-lg shadow-red-900/20"
+            >
+              <i class="fa-solid fa-play"></i> Запустити код
+            </button>
+          </div>
+          <!-- Output Console -->
+          <div
+            id="output4"
+            class="hidden bg-black p-4 font-mono text-sm border-t border-gray-700"
+          >
+            <div class="text-green-400 font-bold mb-1">>_ Console Output:</div>
+            <div class="output-text text-white"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NEW Section: Quiz / Control Questions -->
+      <section id="quiz" class="fade-in-up" style="animation-delay: 0.55s">
+        <div class="max-w-3xl mx-auto">
+          <div class="flex items-center justify-center gap-3 mb-8">
+            <span class="text-3xl">🧠</span>
+            <h2 class="text-3xl font-bold text-center">Перевір себе!</h2>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Question 1 -->
+            <div
+              class="bg-white dark:bg-carddark rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden"
+            >
+              <div
+                class="p-5 flex justify-between items-center cursor-pointer"
+                onclick="toggleAnswer('q1')"
+              >
+                <h3 class="font-bold text-lg">1. Що таке Клас в ООП?</h3>
+                <i
+                  id="icon-q1"
+                  class="fa-solid fa-chevron-down text-gray-400 transition-transform duration-300"
+                ></i>
+              </div>
+              <div
+                id="q1"
+                class="quiz-answer bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700 px-5"
+              >
+                <div class="py-4">
+                  <p class="text-green-600 dark:text-green-400 font-bold mb-2">
+                    Коротка відповідь: Це шаблон.
+                  </p>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">
+                    Детальніше: Клас — це креслення або схема, яка описує, які
+                    дані (поля) та дії (методи) будуть мати об'єкти, створені за
+                    цим класом.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div
+              class="bg-white dark:bg-carddark rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden"
+            >
+              <div
+                class="p-5 flex justify-between items-center cursor-pointer"
+                onclick="toggleAnswer('q2')"
+              >
+                <h3 class="font-bold text-lg">
+                  2. Чим відрізняється Об'єкт від Класу?
+                </h3>
+                <i
+                  id="icon-q2"
+                  class="fa-solid fa-chevron-down text-gray-400 transition-transform duration-300"
+                ></i>
+              </div>
+              <div
+                id="q2"
+                class="quiz-answer bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700 px-5"
+              >
+                <div class="py-4">
+                  <p class="text-green-600 dark:text-green-400 font-bold mb-2">
+                    Коротка відповідь: Клас — абстракція, Об'єкт — конкретика.
+                  </p>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">
+                    Детальніше: Якщо Клас — це форма для печива, то Об'єкт — це
+                    саме печиво, яке можна з'їсти. Об'єкт займає місце в пам'яті
+                    і має конкретні значення полів.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div
+              class="bg-white dark:bg-carddark rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden"
+            >
+              <div
+                class="p-5 flex justify-between items-center cursor-pointer"
+                onclick="toggleAnswer('q3')"
+              >
+                <h3 class="font-bold text-lg">
+                  3. Навіщо потрібні Поля та Методи?
+                </h3>
+                <i
+                  id="icon-q3"
+                  class="fa-solid fa-chevron-down text-gray-400 transition-transform duration-300"
+                ></i>
+              </div>
+              <div
+                id="q3"
+                class="quiz-answer bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700 px-5"
+              >
+                <div class="py-4">
+                  <p class="text-green-600 dark:text-green-400 font-bold mb-2">
+                    Коротка відповідь: Поля = дані, Методи = дії.
+                  </p>
+                  <p class="text-sm text-gray-600 dark:text-gray-300">
+                    Детальніше: Поля зберігають інформацію про стан об'єкта
+                    (наприклад, ім'я кота), а методи дозволяють об'єкту щось
+                    робити (наприклад, нявкати).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7: Conclusion -->
+      <section
+        id="conclusion"
+        class="fade-in-up pb-10"
+        style="animation-delay: 0.6s"
+      >
+        <div
+          class="bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500 rounded-3xl p-10 text-center text-white shadow-2xl transform hover:scale-[1.02] transition-transform duration-300"
+        >
+          <div class="text-6xl mb-4 animate-bounce">💖</div>
+          <h2 class="text-4xl font-extrabold mb-4 drop-shadow-md">
+            Дякую за увагу!
+          </h2>
+          <p class="text-xl opacity-90 mb-6">
+            Перший крок у світ об'єктно-орієнтованого програмування зроблено.
+            <br />
+            І це лише початок великої подорожі! 🚀
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer
+      class="bg-white dark:bg-carddark border-t border-gray-200 dark:border-gray-700 py-8 text-center text-gray-500 text-sm"
+    >
+      <p>Copyright &copy; 2026 Gleb Kievsky</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+      // --- Theme Switcher Logic ---
+      const btnLight = document.getElementById("btn-light");
+      const btnDark = document.getElementById("btn-dark");
+      const btnSystem = document.getElementById("btn-system");
+
+      function updateIcons(theme) {
+        // Reset active states
+        [btnLight, btnDark, btnSystem].forEach((btn) => {
+          btn.classList.remove(
+            "text-primary",
+            "bg-white",
+            "shadow-sm",
+            "dark:bg-gray-600",
+          );
+          btn.classList.add("text-gray-500");
+        });
+
+        // Set active state
+        if (theme === "light")
+          btnLight.classList.add("text-primary", "bg-white", "shadow-sm");
+        else if (theme === "dark")
+          btnDark.classList.add(
+            "text-primary",
+            "bg-white",
+            "shadow-sm",
+            "dark:bg-gray-600",
+          );
+        else
+          btnSystem.classList.add(
+            "text-primary",
+            "bg-white",
+            "shadow-sm",
+            "dark:bg-gray-600",
+          );
+      }
+
+      function setTheme(theme) {
+        localStorage.theme = theme;
+
+        if (theme === "dark") {
+          document.documentElement.classList.add("dark");
+        } else if (theme === "light") {
+          document.documentElement.classList.remove("dark");
+        } else {
+          // System
+          localStorage.removeItem("theme");
+          if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+            document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+          }
+        }
+        updateIcons(theme);
+      }
+
+      // Initialize Theme
+      if (
+        localStorage.theme === "dark" ||
+        (!("theme" in localStorage) &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches)
+      ) {
+        // Check if explicitly dark or system is dark
+        if (localStorage.theme === "dark") {
+          setTheme("dark");
+        } else {
+          setTheme("system");
+        }
+      } else {
+        if (localStorage.theme === "light") {
+          setTheme("light");
+        } else {
+          setTheme("system");
+        }
+      }
+
+      // Listen for system changes if in system mode
+      window
+        .matchMedia("(prefers-color-scheme: dark)")
+        .addEventListener("change", (e) => {
+          if (!("theme" in localStorage)) {
+            if (e.matches) {
+              document.documentElement.classList.add("dark");
+            } else {
+              document.documentElement.classList.remove("dark");
+            }
+          }
+        });
+
+      // --- Mock Run Code Logic ---
+      function runCode(outputId, content) {
+        const container = document.getElementById(outputId);
+        const textContainer = container.querySelector(".output-text");
+
+        // Toggle visibility
+        if (!container.classList.contains("hidden")) {
+          // If open, just rerun animation
+          textContainer.innerHTML = "";
+        } else {
+          container.classList.remove("hidden");
+        }
+
+        // Simulate typing/loading
+        textContainer.innerHTML =
+          '<span class="animate-pulse">Compiling...</span>';
+
+        setTimeout(() => {
+          textContainer.innerHTML = content;
+          // Scroll to output
+          container.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 600);
+      }
+
+      // --- Interactive Info Cards Logic ---
+      function toggleSpaghettiInfo() {
+        const info = document.getElementById("spaghetti-info");
+        info.classList.toggle("hidden");
+      }
+      function toggleLegoInfo() {
+        const info = document.getElementById("lego-info");
+        info.classList.toggle("hidden");
+      }
+
+      // --- Quiz Logic ---
+      function toggleAnswer(id) {
+        const answerDiv = document.getElementById(id);
+        const icon = document.getElementById("icon-" + id);
+
+        if (answerDiv.classList.contains("open")) {
+          answerDiv.classList.remove("open");
+          answerDiv.style.paddingTop = "0";
+          answerDiv.style.paddingBottom = "0";
+          icon.style.transform = "rotate(0deg)";
+        } else {
+          answerDiv.classList.add("open");
+          answerDiv.style.paddingTop = "1.25rem"; // py-5 equivalent
+          answerDiv.style.paddingBottom = "1.25rem";
+          icon.style.transform = "rotate(180deg)";
+        }
+      }
+    </script>
+  </body>
+</html>
